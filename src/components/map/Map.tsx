@@ -4,6 +4,7 @@ import { fromLonLat } from 'ol/proj';
 import TileLayer from 'ol/layer/Tile'
 import { OSM } from 'ol/source'
 import useMapController from '../../hooks/map/useMapController'
+import useMap from '../../hooks/map/useMap';
 
 type MapNeedProps = {
     coords: {
@@ -12,8 +13,10 @@ type MapNeedProps = {
     }
 }
 
-const Map = ({ coords }: MapNeedProps) => {
-    const [map, setMap] = useState<OlMap | ''>('');
+const Map = () => {
+    //const [map, setMap] = useState<OlMap | ''>('');
+
+    const { mapRef, map } = useMap()
 
     const { 
         zoomIn, 
@@ -23,42 +26,43 @@ const Map = ({ coords }: MapNeedProps) => {
         reset 
     } = useMapController({ map });
 
-    useEffect(() => {
-        const map = new OlMap({
-            target: 'map',
-            controls: [],
-            layers: [
-                new TileLayer({
-                    source: new OSM()
-                })
-            ],
-            view: new View({
-                center: [0, 0],
-                zoom: 2,
-            }),
-        });
+    // useEffect(() => {
+    //     const map = new OlMap({
+    //         target: 'map',
+    //         controls: [],
+    //         layers: [
+    //             new TileLayer({
+    //                 source: new OSM()
+    //             })
+    //         ],
+    //         view: new View({
+    //             center: [0, 0],
+    //             zoom: 2,
+    //         }),
+    //     });
 
-        setMap(map);
+    //     setMap(map);
 
-        return () => {
-            map.setTarget('');
-        }
-    }, [])
+    //     return () => {
+    //         map.setTarget('');
+    //     }
+    // }, [])
 
-    useEffect(() => {
-        if (!map || !coords) return;
+    // useEffect(() => {
+    //     if (!map || !coords) return;
 
-        const view = map.getView();
+    //     if (coords.x != 0 || coords.y != 0) {
+    //         const view = map.getView();
 
-        const converted = fromLonLat([coords.x, coords.y]);
+    //         const converted = fromLonLat([coords.x, coords.y]);
 
-        view.animate({
-            center: converted,
-            zoom: 16,
-            duration: 500,
-        });
-
-    }, [coords, map]);
+    //         view.animate({
+    //             center: converted,
+    //             zoom: 16,
+    //             duration: 500,
+    //         });
+    //     }
+    // }, [coords, map]);
 
     return (
         <div 
@@ -71,7 +75,7 @@ const Map = ({ coords }: MapNeedProps) => {
                 alignItems: "center" 
             }}
         >
-            <div
+            {/* <div
                 style={{
                     display: "flex", 
                 }}
@@ -82,7 +86,8 @@ const Map = ({ coords }: MapNeedProps) => {
                 <button onClick={rotateLeft}>-30º</button>
                 <button onClick={reset}>reset</button>
             </div>
-            <div id="map" style={{ width: "1280px", height: "760px" }} />
+            <div id="map" style={{ width: "1280px", height: "760px" }} /> */}
+            <div ref={mapRef} style={{ width: "1280px", height: "760px" }} />
         </div>
     )
 }
